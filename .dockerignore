@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.github
+.gitignore
+.env
+.env.*
+.vercel
+*.log
+docs
+supabase
+*.test.mjs
