@@ -6,7 +6,7 @@ COPY package.json package-lock.json ./
 
 RUN npm ci
 
-COPY build.mjs index.html LICENSE dashboard.js dashboard.css store.js timer.html ./
+COPY build.mjs index.html LICENSE dashboard.js dashboard.css store.js hours.js timer.html ./
 COPY api/ ./api/
 COPY server/ ./server/
 

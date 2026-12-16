@@ -1,3 +1,4 @@
+import { projectUsage, sessionsForProject } from './hours.js'
 import { loadWorkspace, saveWorkspace } from './store.js'
 
 const el = id => document.getElementById(id)
@@ -11,7 +12,6 @@ const pretty = date => date.toLocaleDateString('es-EC', {day:'numeric', month:'s
 const duration = minutes => [Math.floor(minutes / 60) ? Math.floor(minutes / 60) + ' h' : '', minutes % 60 ? minutes % 60 + ' min' : ''].filter(Boolean).join(' ') || '0 min'
 const total = rows => rows.reduce((n, item) => n + item.minutes, 0)
 const project = id => data.projects.find(item => item.id === id)
-const forProject = id => data.sessions.filter(item => item.projectId === id)
 const dialog = el('editor')
 const today = new Date()
 const monday = shifted(today, -((today.getDay()+6)%7))
@@ -79,8 +79,7 @@ function render() {
   el('addSession').disabled = !data.projects.length
   el('filter').innerHTML = '<option value="">Todos los proyectos</option>'+options(el('filter').value)
   el('projects').innerHTML = data.projects.map(p => {
-    const used = total(forProject(p.id))
-    const percent = Math.round(100*used/(60*p.budget))
+    const { used, percent } = projectUsage(p, data.sessions)
     return '<article style="--accent:'+color(p.color)+'"><div class="line"><b class="label">'+escapeHTML(p.name)+'</b>'+actions('project',p)+'</div>'+
       '<div class="track"><div style="width:'+Math.min(100,percent)+'%"></div></div>'+
       '<div class="line caption"><span>'+duration(used)+' de '+Number(p.budget)+' h</span><b class="'+(percent>100?'danger':'')+'">'+percent+' %</b></div></article>'
@@ -140,7 +139,7 @@ function editSession(item) {
 function removeItem(type, id) {
   const isProject = type==='project'
   const item = isProject ? project(id) : data.sessions.find(s => s.id===id)
-  const sessions = isProject ? forProject(id) : []
+  const sessions = isProject ? sessionsForProject(data.sessions, id) : []
   const extra = sessions.length ? ' También se eliminarán sus sesiones asociadas ('+sessions.length+').' : ''
   openForm(isProject?'Eliminar proyecto':'Eliminar sesión',
     '<p>Vas a eliminar «'+escapeHTML(isProject ? item.name : (item.note || duration(item.minutes)))+'».'+extra+' Esta acción es permanente.</p>',
