@@ -1,4 +1,4 @@
-name: Pomelo CI
+name: Pomelo CI/CD
 
 on: [push]
 
@@ -30,3 +30,44 @@ jobs:
 
       - name: Ejecutar pruebas automáticas
         run: npm test
+
+  deploy:
+    name: Publicar en Vercel
+    needs: ci
+    if: success() && github.ref == 'refs/heads/examen' && github.event.deleted == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: pomelo-production
+      cancel-in-progress: false
+    steps:
+      - name: Obtener el mismo commit que superó las pruebas
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Instalar Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Preparar y publicar en producción
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${VERCEL_ORG_ID:?Falta VERCEL_ORG_ID}"
+          : "${VERCEL_PROJECT_ID:?Falta VERCEL_PROJECT_ID}"
+          : "${VERCEL_TOKEN:?Falta VERCEL_TOKEN}"
+          echo "Commit aprobado: $GITHUB_SHA"
+          vercel pull --yes --environment=production
+          vercel build --prod
+          url=$(vercel deploy --prebuilt --prod --meta githubCommitSha="$GITHUB_SHA" --meta githubCommitRef="$GITHUB_REF_NAME")
+          echo "Despliegue: $url"
+          echo "Commit [${GITHUB_SHA:0:7}]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA) · [Ver despliegue]($url)" >> "$GITHUB_STEP_SUMMARY"
