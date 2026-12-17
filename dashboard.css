@@ -37,7 +37,7 @@ h2 { font-size:21px; letter-spacing:-.6px; font-weight:650 }
 .grid { display:grid; grid-template-columns:minmax(0,1.36fr) minmax(390px,1fr); gap:20px }
 section,dialog { background:var(--paper); border:1px solid var(--line); border-radius:19px; padding:24px 26px; box-shadow:0 2px 4px #192f2110 }
 section { scroll-margin-top:12px }
-p,small,.caption,time,#totals,footer { color:var(--muted); font-size:13px }
+p,small,time,#totals,footer { color:var(--muted); font-size:13px }
 p { margin-top:12px }
 .activity { display:flex; flex-direction:column; color:white; background:radial-gradient(ellipse at 85% 90%,#23594b,transparent 75%),#143f37; border-color:#143f37 }
 .activity .controls { gap:3px; padding:2px; background:#ffffff10; border-radius:10px }
@@ -55,7 +55,7 @@ p { margin-top:12px }
 .current b { color:var(--lime); font-weight:750 }
 .bar { display:flex; flex-direction:column-reverse; width:58%; max-width:52px; background:#ffffff0c; overflow:hidden; border-radius:8px 8px 2px 2px }
 .bar div { box-shadow:inset 0 1px 0 #ffffff20; filter:brightness(1.22) }
-#projects { max-height:285px; overflow-y:auto; padding-right:3px }
+#projects { max-height:330px; overflow-y:auto; padding-right:3px }
 #proyectos p { margin:8px 0 4px }
 article { padding:10px 0 }
 article+article,.row+.row { border-top:1px solid #e9efeb }
@@ -64,10 +64,32 @@ article+article,.row+.row { border-top:1px solid #e9efeb }
 .actions { gap:2px; flex-shrink:0 }
 .actions button { font-size:12px; color:var(--focus); padding:7px 8px; min-height:32px; border-color:transparent; background:transparent }
 .danger,.actions .danger { color:#9c4436 }
-.track { height:7px; background:#eef1ee; border-radius:9px; overflow:hidden; margin:5px 0 6px }
-.track div { background:var(--accent); height:100%; border-radius:inherit }
-.caption { font-size:12px }
-.caption b { font-weight:600 }
+.usage {
+  --ring:var(--accent); --badge:#e5f5ee; --text:#145544;
+  display:grid; grid-template-columns:62px minmax(0,1fr); gap:14px; align-items:center;
+  padding:13px 0;
+}
+.usage.warning { --ring:#d98214; --badge:#fff0cf; --text:#7e4500 }
+.usage.full,.usage.over { --ring:#be4439; --badge:#fce6e4; --text:#8a2e26 }
+.dial {
+  display:grid; place-items:center; width:62px; height:62px; border-radius:50%;
+  background:radial-gradient(closest-side,white 79%,transparent 82%),
+    conic-gradient(var(--ring) var(--fill),#e5ede8 0);
+}
+.dial b { font-size:14px; letter-spacing:-.35px }
+.usage.over .dial b { font-size:12px; color:var(--text); background:white; padding:1px 2px; border-radius:6px }
+.usage-info>.line { gap:3px; flex-wrap:wrap }
+.usage-info .actions { margin-left:auto }
+.usage-info .actions button { padding-inline:6px }
+.usage-details { display:flex; gap:5px 10px; flex-wrap:wrap; align-items:center; margin-top:3px; font-size:13px; color:#475d57 }
+.balance { display:inline-flex; align-items:center; gap:6px; color:var(--text); background:var(--badge); padding:3px 9px; border-radius:14px; font-weight:650; font-size:12px }
+.balance::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor }
+@media(max-width:440px) {
+  .usage { gap:10px; grid-template-columns:56px minmax(0,1fr) }
+  .dial { width:56px; height:56px }
+  .usage-info>.line { align-items:flex-start; flex-direction:column }
+  .usage-info .actions { margin-left:-6px }
+}
 #sesiones { margin-top:20px }
 .filters { margin:20px 0 14px; flex-wrap:wrap }
 .filters input,.filters select { font-size:14px; max-width:100% }

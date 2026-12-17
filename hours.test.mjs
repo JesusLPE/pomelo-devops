@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { projectUsage } from './hours.js'
+import { projectUsage, budgetStatus } from './hours.js'
 
 const project = { id: 'interfaces', budget: 8 }
 const session = minutes => ({ projectId: project.id, minutes })
@@ -25,4 +25,21 @@ test('Las sesiones de otro proyecto no consumen el presupuesto', () => {
 test('El porcentaje puede superar el 100 % si se excede el presupuesto', () => {
   assert.equal(projectUsage(project, [session(480)]).percent, 100)
   assert.equal(projectUsage(project, [session(600)]).percent, 125)
+})
+
+test('El saldo pasa de dos horas libres a una hora en alerta', () => {
+  const sessions = [session(240), session(120)]
+  assert.deepEqual(budgetStatus(projectUsage(project, sessions).used, 8),
+    { remaining: 120, state: 'normal' })
+  sessions.push(session(60))
+  assert.deepEqual(budgetStatus(projectUsage(project, sessions).used, 8),
+    { remaining: 60, state: 'warning' })
+})
+
+test('La alerta comienza en el 80 % y distingue el límite del exceso', () => {
+  assert.equal(budgetStatus(383, 8).state, 'normal')
+  assert.equal(budgetStatus(384, 8).state, 'warning')
+  assert.equal(budgetStatus(479, 8).state, 'warning')
+  assert.deepEqual(budgetStatus(480, 8), { remaining: 0, state: 'full' })
+  assert.deepEqual(budgetStatus(510, 8), { remaining: -30, state: 'over' })
 })

@@ -1,4 +1,4 @@
-import { projectUsage, sessionsForProject } from './hours.js'
+import { projectUsage, sessionsForProject, budgetStatus } from './hours.js'
 import { loadWorkspace, saveWorkspace } from './store.js'
 
 const el = id => document.getElementById(id)
@@ -80,9 +80,20 @@ function render() {
   el('filter').innerHTML = '<option value="">Todos los proyectos</option>'+options(el('filter').value)
   el('projects').innerHTML = data.projects.map(p => {
     const { used, percent } = projectUsage(p, data.sessions)
-    return '<article style="--accent:'+color(p.color)+'"><div class="line"><b class="label">'+escapeHTML(p.name)+'</b>'+actions('project',p)+'</div>'+
-      '<div class="track"><div style="width:'+Math.min(100,percent)+'%"></div></div>'+
-      '<div class="line caption"><span>'+duration(used)+' de '+Number(p.budget)+' h</span><b class="'+(percent>100?'danger':'')+'">'+percent+' %</b></div></article>'
+    const { remaining, state } = budgetStatus(used, p.budget)
+    const balance = state === 'over' ? duration(-remaining) + ' de exceso'
+      : state === 'full' ? 'Límite alcanzado'
+      : (state === 'warning' ? 'Solo ' : 'Disponible · ') + duration(remaining)
+    return `<article class="usage ${state}" style="--accent:${color(p.color)};--fill:${Math.min(100,percent)}%">
+      <div class="dial"><b>${percent} %</b></div>
+      <div class="usage-info">
+        <div class="line"><b class="label">${escapeHTML(p.name)}</b>${actions('project',p)}</div>
+        <div class="usage-details">
+          <span>${duration(used)} de ${Number(p.budget)} h</span>
+          <strong class="balance">${balance}</strong>
+        </div>
+      </div>
+    </article>`
   }).join('') || '<p>Crea tu primer proyecto para poder registrar sesiones.</p>'
   renderWeek()
 }
